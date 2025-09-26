@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Precificação Adaptável</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div class="bg-white rounded-xl shadow-lg p-8 w-full max-w-lg">
+        <h1 class="text-3xl font-bold text-center text-gray-800 mb-6">Calculadora de Precificação Adaptável</h1>
+        <p class="text-center text-gray-600 mb-8">Insira os valores para calcular o preço ideal de venda do seu produto, com percentuais de frete e lucro personalizáveis.</p>
+
+        <div class="space-y-6">
+            <div>
+                <label for="custo" class="block text-gray-700 font-semibold mb-2">Custo do Produto (por peça)</label>
+                <div class="relative rounded-md shadow-sm">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <span class="text-gray-500">R$</span>
+                    </div>
+                    <input type="number" id="custo" name="custo" class="block w-full rounded-md border-gray-300 pl-10 pr-4 py-2 text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200" placeholder="Ex: 1069" required>
+                </div>
+            </div>
+
+            <div>
+                <label for="quantidade" class="block text-gray-700 font-semibold mb-2">Quantidade de Peças</label>
+                <input type="number" id="quantidade" name="quantidade" class="block w-full rounded-md border-gray-300 px-4 py-2 text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200" placeholder="Ex: 7" required>
+            </div>
+            
+            <div>
+                <label for="frete_percentual" class="block text-gray-700 font-semibold mb-2">Percentual de Frete (%)</label>
+                <input type="number" id="frete_percentual" name="frete_percentual" class="block w-full rounded-md border-gray-300 px-4 py-2 text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200" value="10" required>
+            </div>
+            
+            <div>
+                <label for="lucro_percentual" class="block text-gray-700 font-semibold mb-2">Percentual de Lucro (%)</label>
+                <input type="number" id="lucro_percentual" name="lucro_percentual" class="block w-full rounded-md border-gray-300 px-4 py-2 text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200" value="40" required>
+            </div>
+
+            <button onclick="calcular()" class="w-full bg-blue-600 text-white font-semibold py-3 px-4 rounded-md shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors duration-200">
+                Calcular Precificação
+            </button>
+        </div>
+
+        <div id="resultado" class="mt-8 bg-gray-50 p-6 rounded-lg border border-gray-200 hidden">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">Resultados</h2>
+            <div class="space-y-3 text-gray-700">
+                <p><strong>Custo Total de Frete:</strong> <span id="frete"></span></p>
+                <p><strong>Valor Total a Gastar (custo sem frete):</strong> <span id="gastoTotal"></span></p>
+                <p><strong>Valor mínimo da proposta (com frete):</strong> <span id="valorMinimo"></span></p>
+                <p><strong>Valor mínimo da proposta (com lucro):</strong> <span id="precoVenda"></span></p>
+                <p><strong>Valor Total da Venda:</strong> <span id="valorTotalVenda"></span></p>
+                <p><strong>Lucro por Peça:</strong> <span id="lucroPeca"></span></p>
+                <p><strong>Lucro Total:</strong> <span id="lucroTotal"></span></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calcular() {
+            const custo = parseFloat(document.getElementById('custo').value);
+            const quantidade = parseInt(document.getElementById('quantidade').value, 10);
+            const fretePercentual = parseFloat(document.getElementById('frete_percentual').value);
+            const lucroPercentual = parseFloat(document.getElementById('lucro_percentual').value);
+            const resultadoDiv = document.getElementById('resultado');
+
+            if (isNaN(custo) || isNaN(quantidade) || custo <= 0 || quantidade <= 0 || isNaN(fretePercentual) || isNaN(lucroPercentual)) {
+                alert('Por favor, insira valores válidos para todos os campos.');
+                return;
+            }
+
+            const custoTotal = custo * quantidade;
+            const custoFrete = custoTotal * (fretePercentual / 100);
+            const custoTotalComFrete = custoTotal + custoFrete;
+            const valorMinimoVenda = custoTotalComFrete / quantidade;
+            const lucroPorPeca = valorMinimoVenda * (lucroPercentual / 100);
+            const precoVendaFinal = valorMinimoVenda + lucroPorPeca;
+            const valorTotalVenda = precoVendaFinal * quantidade;
+            const lucroTotal = lucroPorPeca * quantidade;
+
+            const formatarMoeda = (valor) => {
+                return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            };
+
+            document.getElementById('frete').textContent = formatarMoeda(custoFrete);
+            document.getElementById('gastoTotal').textContent = formatarMoeda(custoTotal);
+            document.getElementById('valorMinimo').textContent = formatarMoeda(valorMinimoVenda);
+            document.getElementById('precoVenda').textContent = formatarMoeda(precoVendaFinal);
+            document.getElementById('valorTotalVenda').textContent = formatarMoeda(valorTotalVenda);
+            document.getElementById('lucroPeca').textContent = formatarMoeda(lucroPorPeca);
+            document.getElementById('lucroTotal').textContent = formatarMoeda(lucroTotal);
+
+            resultadoDiv.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
